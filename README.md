@@ -11,6 +11,6 @@ detection uses [Silero VAD](https://github.com/snakers4/silero-vad) (MIT). This 
 
 Changes from the original demo:
 
-- `index.html`: new title, intro and credits; models load from Hugging Face at a fixed version; Arabic is not offered.
+- `index.html`: new page design, text and credits; models load from Hugging Face at a fixed version; Arabic is not offered.
 - `sw.js`: keeps the page and downloaded models, so it works offline after the first use of a language.
 - The `.wasm` files are unchanged.

@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Modified from web/index.html in https://github.com/dkaraush/tinyasr (Apache License 2.0).
-     Changes: title, intro and credits; models load from TelegramMessenger/TinyASR on Hugging Face at a fixed version;
+     Changes: new page design, text and credits; Arabic is not offered; models load from TelegramMessenger/TinyASR on Hugging Face at a fixed version;
      sw.js keeps them for offline use. -->
 <html lang="en">
 <head>
@@ -11,62 +11,89 @@
 <meta property="og:title" content="TinyASR: speech to text on your device">
 <meta property="og:description" content="75 languages, about 34 MB each. Runs in your browser, your audio stays on your device.">
 <style>
-:root {
-  --bg: #f6f6f4; --surface: #ffffff; --text: #1c1c1a; --muted: #6b6b66; --faint: #a3a39d; --line: #e4e3df;
-  --accent: #2f6fde; --live: #c23b2b; --hl: #fff1b8;
-}
+:root { --bg: #eceee9; --surface: #ffffff; --text: #16211c; --muted: #54625b; --faint: #7d8a83; --line: #d3d9d2;
+  --accent: #1d5a45; --on: #ffffff; --panel: #17352b; --ptext: #eef4ef; --pmuted: #a9c0b4; --pline: #345448; --live: #c4472f; --hl: #ffe39a; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #151514; --surface: #1e1e1c; --text: #ececea; --muted: #a3a39d; --faint: #6b6b66; --line: #2e2e2b;
-          --accent: #6b9cf0; --live: #e06a5b; --hl: #4a4220; }
+  :root { --bg: #0f1512; --surface: #18201c; --text: #e9efeb; --muted: #a3b1a9; --faint: #7b8a82; --line: #2a3630;
+    --accent: #8fd0b1; --panel: #17352b; --live: #d9583f; --hl: #5b4a1c; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { font-size: 20px; font-weight: 600; margin: 0 0 2px; }
-a { color: var(--accent); }
-.sub { color: var(--muted); font-size: 13px; }
-.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 12px; }
-button, select, label.file { max-width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; }
-button, label.file { cursor: pointer; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-button.on { background: var(--live); border-color: var(--live); color: #fff; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #e0a52e; outline-offset: 3px; }
+.panel { background: var(--panel); color: var(--ptext); border-radius: 28px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+h1 { font-size: clamp(30px, 8vw, 42px); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; margin: 0 0 10px; text-wrap: balance; }
+.lead { color: var(--pmuted); margin: 0; max-width: 34ch; }
+#mic { width: 156px; height: 156px; margin: 28px 0 24px; border: 0; border-radius: 50%; background: #f3c969; color: #1b2a22; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 0 0 12px rgba(255,255,255,.07); }
+#mic::before { content: ""; width: 42px; height: 42px; background: currentColor; -webkit-mask: var(--ic) center/contain no-repeat; mask: var(--ic) center/contain no-repeat;
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Crect x='8.500' y='2.500' width='7' height='12' rx='3.500' fill='%23000'/%3E%3Cpath d='M5 11.500a7 7 0 0 0 14 0M12 18.500V22'/%3E%3C/svg%3E"); }
+#mic.on { background: var(--live); color: #fff; animation: pulse 1.6s ease-out infinite; }
+#mic.on::before { width: 30px; height: 30px; border-radius: 6px; -webkit-mask: none; mask: none; }
+@keyframes pulse { from { box-shadow: 0 0 0 0 rgba(255,255,255,.28); } to { box-shadow: 0 0 0 30px rgba(255,255,255,0); } }
+@media (prefers-reduced-motion: reduce) { #mic.on { animation: none; } }
+.pick { width: 100%; max-width: 340px; display: grid; gap: 10px; text-align: left; }
+.pick > span { color: var(--pmuted); font-size: 14px; margin-bottom: -4px; }
+select { width: 100%; min-height: 46px; font: inherit; color: var(--ptext); background: #21463a; border: 1px solid var(--pline); border-radius: 12px; padding: 8px 12px; }
+#status { color: var(--ptext); font-size: 14px; min-height: 42px; margin-top: 18px; max-width: 40ch; }
+#lid { color: var(--pmuted); font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sheet { min-width: 0; display: flex; flex-direction: column; background: var(--surface); border-radius: 28px; padding: 22px 24px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.tools h2 { font-size: 18px; margin: 0 auto 0 0; }
+.tools button, label.file { font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+label.file:focus-within { outline: 3px solid #e0a52e; }
+label.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 button:disabled, select:disabled { opacity: .5; cursor: default; }
-label.file input { display: none; }
-#status { color: var(--muted); font-size: 13px; min-height: 20px; margin: 8px 0; }
-#lid { color: var(--muted); font-size: 12px; margin: -4px 0 8px; font-variant-numeric: tabular-nums; }
-#player { width: 100%; margin: 8px 0; display: none; max-height: 360px; border-radius: 8px; }
-#dl { position: sticky; top: 0; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
-#out { unicode-bidi: plaintext; text-align: start; /* Persian lines right-to-left, each line by its own text */ background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-height: 200px;
-       max-height: 60vh; overflow-y: auto; font-size: 17px; line-height: 1.6; white-space: pre-wrap; }
+#player { width: 100%; margin: 14px 0 0; display: none; max-height: 360px; border-radius: 12px; }
+#dl { position: sticky; top: 8px; z-index: 5; background: var(--hl); color: var(--text); border-radius: 12px; padding: 10px 14px; margin-top: 14px; font-size: 14px; }
+#out { unicode-bidi: plaintext; text-align: start; /* Persian lines right-to-left, each line by its own text */ flex: 1; padding: 18px 0 0; min-height: 240px; max-height: 60vh; overflow-y: auto; overflow-wrap: anywhere; font-size: 21px; line-height: 1.55; white-space: pre-wrap; }
 .tail { color: var(--muted); }
 .w.click { cursor: pointer; border-radius: 3px; }
 .w.now { background: var(--hl); }
-.empty { color: var(--faint); font-size: 15px; }
-progress { width: 160px; height: 8px; vertical-align: middle; }
+.empty { color: var(--faint); font-size: 17px; }
+progress { width: 150px; height: 8px; vertical-align: middle; accent-color: #e0a52e; }
+footer { color: var(--muted); font-size: 14px; display: grid; gap: 12px; padding: 4px 6px 28px; }
+footer p { margin: 0; max-width: 72ch; }
+@media (max-width: 480px) { .tools h2 { width: 100%; } }
+@media (min-width: 900px) {
+  main { grid-template-columns: 380px 1fr; padding: 32px; gap: 24px; }
+  .panel { padding: 40px 30px; } .sheet { min-height: 620px; } #out { max-height: 68vh; font-size: 24px; }
+  footer { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 32px; }
+}
 </style>
 </head>
 <body>
 <main>
-  <h1>TinyASR: speech to text on your device</h1>
-  <div class="sub">Tap Record and speak, or pick an audio file. The first use of a language downloads its model (30 to 40 MB, Wi-Fi is best).
-    It all runs in this page: your audio never leaves your device.</div>
-  <div class="bar">
-    <button id="mic" class="primary" disabled>● Record</button>
-    <select id="model" disabled></select>
-    <select id="lang" disabled></select>
-    <label class="file" id="filebtn">Transcribe a file…<input type="file" id="file" accept="audio/*,video/*" disabled></label>
-    <button id="clear" disabled>Clear</button>
-    <button id="save" hidden>Save audio</button>
-  </div>
-  <div id="dl" hidden></div>
-  <div id="status">Loading…</div>
-  <div id="lid" hidden></div>
-  <video id="player" controls></video>
-  <div id="out"><span class="empty">Transcript appears here. Record, or drop an audio or video file on the page.</span></div>
-  <p class="sub">Auto-detect can miss some languages, such as Hindi, Bengali and Gujarati. For the best result, choose your language from the list. If the microphone does not start inside Instagram or another app, open this page in Chrome or Safari.</p>
-  <p class="sub">Demo page set up by <a href="https://github.com/sd7souvik007-svg">Souvik</a>. TinyASR is made by its original authors and published by Telegram, under the Apache License 2.0:
+  <section class="panel">
+    <h1>Speak, and it types.</h1>
+    <p class="lead">TinyASR turns speech into text on your own device. Your audio never leaves it.</p>
+    <button id="mic" disabled>Record</button>
+    <div class="pick">
+      <span>Language</span>
+      <select id="model" aria-label="Language or language group" disabled></select>
+      <select id="lang" aria-label="Exact language" disabled></select>
+    </div>
+    <div id="status" role="status">Loading…</div>
+    <div id="lid" hidden></div>
+  </section>
+  <section class="sheet">
+    <div class="tools">
+      <h2>Your words</h2>
+      <label class="file" id="filebtn">Use a file<input type="file" id="file" accept="audio/*,video/*" disabled></label>
+      <button id="save" hidden>Save audio</button>
+      <button id="clear" disabled>Clear</button>
+    </div>
+    <div id="dl" hidden></div>
+    <video id="player" controls></video>
+    <div id="out"><span class="empty">Tap Record and start talking. You can also drop an audio or video file here.</span></div>
+  </section>
+  <footer>
+    <p>The first time you use a language, it downloads a model of 30 to 40 MB, so Wi-Fi is best. After that it works offline. Auto-detect can miss some languages, such as Hindi, Bengali and Gujarati. For the best result, choose your language from the list. If the microphone does not start inside Instagram or another app, open this page in Chrome or Safari.</p>
+    <p>Demo page set up by <a href="https://github.com/sd7souvik007-svg">Souvik</a>. TinyASR is made by its original authors and published by Telegram, under the Apache License 2.0:
     <a href="https://github.com/dkaraush/tinyasr">original project</a> · <a href="https://huggingface.co/TelegramMessenger/TinyASR">models</a> · <a href="https://dkaraush.github.io/tinyasr/benchmark.html">benchmarks</a>.
     This is an unofficial copy of their demo, not affiliated with Telegram. <a href="https://github.com/sd7souvik007-svg/tinyasr">Copy on GitHub</a></p>
+  </footer>
 </main>
 
 <script id="threads-src" type="text/plain">
@@ -546,7 +573,7 @@ const frozenEl = document.createElement("span"), openEl = document.createElement
 tailEl.className = "tail";
 function show() {
   const out = $("out");
-  if (!frozen.length && !openW.length && !tail.length) { out.innerHTML = '<span class="empty">Transcript appears here. Record, or drop an audio or video file on the page.</span>'; return; }
+  if (!frozen.length && !openW.length && !tail.length) { out.innerHTML = '<span class="empty">Tap Record and start talking. You can also drop an audio or video file here.</span>'; return; }
   if (!out.contains(frozenEl)) { out.innerHTML = ""; out.append(frozenEl, openEl, tailEl); }
   openEl.innerHTML = (frozen.length && openW.length && !openW[0].join ? " " : "") + spans(openW);
   tailEl.innerHTML = tail.length ? ((frozen.length || openW.length) && !tail[0].join ? " " : "") + spans(tail) : "";
@@ -663,7 +690,7 @@ const likeliest = r => r.top.find(t => t.lang in MODEL_OF && t.p >= 0.1) || null
 // tinylid's last answer: its top 5 languages, the speech it heard, and whether that counted
 function showLid(r, sec, minP) {
   const el = $("lid"); el.hidden = false;
-  el.textContent = `tinylid, ${sec.toFixed(1)} s of speech: ` + r.top.map(t => `${t.lang} ${Math.round(100 * t.p)}%`).join(" · ")
+  el.textContent = `Language guess after ${sec.toFixed(1)} s: ` + r.top.map(t => `${t.lang} ${Math.round(100 * t.p)}%`).join(" · ")
     + (r.p >= minP && r.lang !== "other" ? "" : `  (not sure: needs ${Math.round(100 * minP)}%)`);
 }
 
@@ -704,7 +731,7 @@ $("mic").onclick = async () => {
     const { stream, ctx } = await openMic(true, onChunk);
     worker.postMessage({ type: "start", file: MODELS[mi].file, lang: code(MODELS[mi].file, startLang || theLang()) });
     recording = { stream, ctx, rec };
-    $("mic").disabled = false; $("mic").textContent = "■ Stop"; $("mic").classList.add("on");
+    $("mic").disabled = false; $("mic").textContent = "Stop"; $("mic").classList.add("on");
     status(auto() ? `Listening… (${esc(langName(startLang))}, detecting the language)` : "Listening…");
   } catch (err) { busy(false); status("Microphone: " + esc(err.message)); }
 };
@@ -793,7 +820,7 @@ function stopMic() {
   closeMic(r);
   if (auto() && r.rec && !r.rec.cleared) finalCheck(r.rec);
   worker.postMessage({ type: "stop" });
-  $("mic").textContent = "● Record"; $("mic").classList.remove("on"); busy(false);
+  $("mic").textContent = "Record"; $("mic").classList.remove("on"); busy(false);
   status("Stopped.");
   $("save").hidden = !recAudio.length;
   // the recording becomes playable: click a word to hear it from there, words light up as it plays
