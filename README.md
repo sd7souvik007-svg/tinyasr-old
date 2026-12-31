@@ -2,6 +2,8 @@
 
 Try it: https://sd7souvik007-svg.github.io/tinyasr/
 
+Demo page set up by [Souvik](https://github.com/sd7souvik007-svg).
+
 This branch holds only the demo page. The full code and models are on the `main` branch, copied unchanged from
 [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr). TinyASR is made by its original authors and published by Telegram
 ([models](https://huggingface.co/TelegramMessenger/TinyASR)) under the [Apache License 2.0](LICENSE). Voice activity
