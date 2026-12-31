@@ -53,14 +53,41 @@ button:disabled, select:disabled { opacity: .5; cursor: default; }
 .w.now { background: var(--hl); }
 .empty { color: var(--faint); font-size: 17px; }
 progress { width: 150px; height: 8px; vertical-align: middle; accent-color: #e0a52e; }
-footer { color: var(--muted); font-size: 14px; display: grid; gap: 12px; padding: 4px 6px 28px; }
-footer p { margin: 0; max-width: 72ch; }
-@media (max-width: 480px) { .tools h2 { width: 100%; } }
+/* One screen: the page itself does not scroll, only the transcript does */
+main { height: 100vh; height: 100dvh; min-height: 540px; grid-template-rows: auto minmax(0, 1fr) auto; padding: 12px; gap: 10px; }
+.panel { padding: 18px 18px 14px; border-radius: 24px; }
+h1 { font-size: 27px; margin-bottom: 4px; }
+.lead { font-size: 14px; }
+#mic { width: 108px; height: 108px; margin: 18px 0; font-size: 16px; gap: 4px; flex: none; box-shadow: 0 0 0 8px rgba(255,255,255,.07); }
+#mic::before { width: 32px; height: 32px; }
+#mic.on::before { width: 24px; height: 24px; }
+.pick { gap: 8px; }
+.pick:has(#lang:not([hidden])) { grid-template-columns: 1fr 1fr; }
+.pick > span { grid-column: 1 / -1; font-size: 13px; }
+select { min-width: 0; min-height: 44px; text-overflow: ellipsis; }
+#status { min-height: 36px; margin-top: 10px; font-size: 13px; line-height: 1.4; }
+.sheet { min-height: 0; padding: 12px 18px; border-radius: 24px; }
+.tools { flex-wrap: nowrap; padding-bottom: 10px; gap: 6px; }
+.tools h2 { font-size: 16px; white-space: nowrap; }
+.tools button, label.file { font-size: 13px; padding: 7px 11px; white-space: nowrap; }
+#player { max-height: 30%; margin-top: 8px; flex: none; }
+#out { min-height: 0; max-height: none; padding-top: 12px; font-size: 19px; }
+footer { color: var(--muted); font-size: 13px; text-align: center; }
+footer button { font: inherit; color: var(--accent); background: none; border: 0; padding: 6px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+dialog { color: var(--text); background: var(--surface); border: 0; border-radius: 24px; padding: 24px; width: min(560px, calc(100vw - 32px)); max-height: 85vh; overflow-y: auto; }
+dialog::backdrop { background: rgba(8,16,12,.6); }
+dialog h2 { margin: 0 0 10px; font-size: 20px; } dialog p { margin: 0 0 14px; }
+dialog button { font: inherit; font-weight: 700; color: #1b2a22; background: #f3c969; border: 0; border-radius: 999px; padding: 10px 20px; cursor: pointer; }
+@media (max-width: 380px) { .tools h2 { display: none; } }
+@media (max-width: 899px) { #lid { display: none; } }
+@media (max-width: 899px) and (max-height: 720px) { .lead { display: none; } #mic { width: 92px; height: 92px; margin: 14px 0; } .panel { padding-top: 14px; } }
 @media (min-width: 900px) {
-  main { grid-template-columns: 380px 1fr; padding: 32px; gap: 24px; }
-  .panel { padding: 40px 30px; } .sheet { min-height: 620px; } #out { max-height: 68vh; font-size: 24px; }
-  footer { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 32px; }
+  main { grid-template-columns: 380px 1fr; grid-template-rows: minmax(0, 1fr) auto; padding: 24px 24px 12px; gap: 12px 24px; }
+  .panel { padding: 28px; justify-content: center; overflow-y: auto; } .sheet { padding: 20px 24px; }
+  h1 { font-size: 40px; } .lead { font-size: 16px; } #mic { width: 148px; height: 148px; margin: 26px 0; font-size: 18px; flex: none; }
+  #out { font-size: 24px; } footer { grid-column: 1 / -1; }
 }
+@media (min-width: 900px) and (max-height: 700px) { h1 { font-size: 32px; } #mic { width: 116px; height: 116px; margin: 18px 0; } }
 </style>
 </head>
 <body>
@@ -70,7 +97,7 @@ footer p { margin: 0; max-width: 72ch; }
     <p class="lead">TinyASR turns speech into text on your own device. Your audio never leaves it.</p>
     <button id="mic" disabled>Record</button>
     <div class="pick">
-      <span>Language</span>
+      <span>Hindi, Bengali or Gujarati? Pick it here.</span>
       <select id="model" aria-label="Language or language group" disabled></select>
       <select id="lang" aria-label="Exact language" disabled></select>
     </div>
@@ -88,12 +115,15 @@ footer p { margin: 0; max-width: 72ch; }
     <video id="player" controls></video>
     <div id="out"><span class="empty">Tap Record and start talking. You can also drop an audio or video file here.</span></div>
   </section>
-  <footer>
+  <footer>By <a href="https://github.com/sd7souvik007-svg">Souvik</a>. Unofficial, not affiliated with Telegram. <button id="about" type="button">Help and credits</button></footer>
+  <dialog id="info" aria-labelledby="infoh">
+    <h2 id="infoh">Help and credits</h2>
     <p>The first time you use a language, it downloads a model of 30 to 40 MB, so Wi-Fi is best. After that it works offline. Auto-detect can miss some languages, such as Hindi, Bengali and Gujarati. For the best result, choose your language from the list. If the microphone does not start inside Instagram or another app, open this page in Chrome or Safari.</p>
     <p>Demo page set up by <a href="https://github.com/sd7souvik007-svg">Souvik</a>. TinyASR is made by its original authors and published by Telegram, under the Apache License 2.0:
     <a href="https://github.com/dkaraush/tinyasr">original project</a> · <a href="https://huggingface.co/TelegramMessenger/TinyASR">models</a> · <a href="https://dkaraush.github.io/tinyasr/benchmark.html">benchmarks</a>.
     This is an unofficial copy of their demo, not affiliated with Telegram. <a href="https://github.com/sd7souvik007-svg/tinyasr">Copy on GitHub</a></p>
-  </footer>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
 </main>
 
 <script id="threads-src" type="text/plain">
@@ -897,6 +927,7 @@ $("file").onchange = () => $("file").files[0] && transcribeFile($("file").files[
 document.addEventListener("dragover", ev => ev.preventDefault());
 document.addEventListener("drop", ev => { ev.preventDefault(); ev.dataTransfer.files[0] && transcribeFile(ev.dataTransfer.files[0]); });
 $("clear").onclick = clearText;
+$("about").onclick = () => $("info").showModal();
 $("out").addEventListener("click", ev => {
   const w = ev.target.closest(".w.click"); if (!w) return;
   const pl = $("player"), t = +w.dataset.t;
