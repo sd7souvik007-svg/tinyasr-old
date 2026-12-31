@@ -293,8 +293,6 @@ const MODELS = [
   // Persian v2 (TZF7, tinyasr 9: Zapformer c6 NO LSTM, ZWNJ-preserving + colloquial Neyshekar + native English code-switching)
   { file: "fa.tzf", name: "Persian", langs: ["fa"], mb: 35.8 },
   { file: "en-km.tzf", name: "Khmer", langs: ["km"], mb: 30.1 },
-  // Arabic (TZF7, tinyasr 7: per-dialect decoder + ultra-soft VAD thresholds 0.10 / 0.06); English / French words inside
-  { file: "ar.tzf", name: "Arabic (standard + 11 dialects)", langs: ["ar", "ar-EG", "ar-Levantine", "ar-Gulf", "ar-IQ", "ar-MA", "ar-DZ", "ar-TN", "ar-LY", "ar-SD", "ar-YE", "ar-MR"], mb: 31.3 },
   // Indonesian + Malay (TZF4: the code also sets the decoder, so each is written its own way: karena / kerana); English words inside kept
   { file: "id-ms.tzf", name: "Indonesian, Malay", langs: ["id", "ms"], mb: 31.3 },
   // French + German (TZF5, tinyasr 5: no English block, so each language keeps to its own pieces); English words and brands inside kept
@@ -377,7 +375,7 @@ const NAMES = { en: "English", ru: "Русский", uk: "Українська",
 // Auto-detect: the model each language is recognized with (en, ru: the en-ru-uk model). tinylid v14 (60 classes, 2026-11-23)
 // knows Indonesian and Malay (-> id-ms.tzf: one model for both, so tinylid's id/ms mix-ups stay inside it and the code picks
 // the spelling), French and German (-> fr-de.tzf), Mandarin (zh -> zh.tzf, Simplified unless the Traditional variant was
-// picked; Cantonese, yue, has no model yet), Turkish and Azerbaijani (-> tr-az.tzf), Hindi, Marathi, and Urdu (-> hi-mr-ur.tzf); Arabic is not here yet, so its model is chosen from the model list
+// picked; Cantonese, yue, has no model yet), Turkish and Azerbaijani (-> tr-az.tzf), Hindi, Marathi, and Urdu (-> hi-mr-ur.tzf)
 
 const MODEL_OF = { en: 0, ru: 0, uk: 0, es: 1, it: 1, pt: 1, uz: 2, fa: 3, km: 4, id: MODELS.findIndex(m => m.file === "id-ms.tzf"), ms: MODELS.findIndex(m => m.file === "id-ms.tzf"),
   fr: MODELS.findIndex(m => m.file === "fr-de.tzf"), de: MODELS.findIndex(m => m.file === "fr-de.tzf"),
